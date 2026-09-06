@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cliente — Case Study</title>
+  <style>
+    :root {
+      --green: #00875A;
+      --green-mid: #00A86B;
+      --green-light: #E6F4EF;
+      --green-xlight: #F2FAF6;
+      --dark: #0F1117;
+      --gray-900: #1A1D26;
+      --gray-800: #2C2F3A;
+      --gray-700: #3A3D4A;
+      --gray-600: #52556A;
+      --gray-500: #6B6E7D;
+      --gray-400: #8B8E9D;
+      --gray-300: #B8BAC4;
+      --gray-200: #E2E4EC;
+      --gray-100: #F4F5F7;
+      --gray-50: #FAFBFC;
+      --white: #FFFFFF;
+      --accent: #F5A623;
+      --red: #E53E3E;
+      --radius: 16px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,0.10), 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--white);
+      color: var(--gray-900);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-24px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-8px); }
+    }
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes lineGrow {
+      from { width: 0; }
+      to   { width: 100%; }
+    }
+    @keyframes barGrow {
+      from { height: 0; }
+      to   { height: var(--h); }
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,168,107,0.3); }
+      50%       { box-shadow: 0 0 0 8px rgba(0,168,107,0); }
+    }
+
+    .animate { opacity: 0; }
+    .animate.visible { animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) forwards; }
+    .animate-right.visible { animation: slideRight 0.7s cubic-bezier(0.16,1,0.3,1) forwards; }
+    .animate-scale.visible { animation: scaleIn 0.6s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+    .delay-1 { animation-delay: 0.1s !important; }
+    .delay-2 { animation-delay: 0.2s !important; }
+    .delay-3 { animation-delay: 0.3s !important; }
+    .delay-4 { animation-delay: 0.4s !important; }
+    .delay-5 { animation-delay: 0.5s !important; }
+    .delay-6 { animation-delay: 0.6s !important; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 56px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gray-200);
+      transition: box-shadow 0.3s;
+    }
+
+    nav.scrolled { box-shadow: var(--shadow); }
+
+    .nav-logo {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-600);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-500);
+      text-decoration: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 2px;
+      background: var(--green);
+      transform: scaleX(0);
+      transition: transform 0.25s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    .nav-links a:hover { color: var(--gray-900); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      padding: 140px 56px 100px;
+      background: linear-gradient(160deg, #F8FAF9 0%, var(--white) 60%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .hero-bg-circle.c1 {
+      width: 600px; height: 600px;
+      background: rgba(0,168,107,0.08);
+      top: -100px; right: -100px;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .hero-bg-circle.c2 {
+      width: 400px; height: 400px;
+      background: rgba(0,168,107,0.05);
+      bottom: 0; left: 200px;
+      animation: float 10s ease-in-out infinite reverse;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 32px;
+      width: fit-content;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .hero h1 {
+      font-size: clamp(40px, 5.5vw, 76px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      color: var(--gray-900);
+      max-width: 860px;
+      animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--green), #00D4A0);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 4s ease infinite;
+    }
+
+    .hero-desc {
+      font-size: 18px;
+      color: var(--gray-600);
+      max-width: 580px;
+      line-height: 1.7;
+      margin-top: 24px;
+      animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 0;
+      margin-top: 64px;
+      padding-top: 48px;
+      border-top: 1px solid var(--gray-200);
+      animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s both;
+    }
+
+    .hero-meta-item {
+      padding-right: 48px;
+      margin-right: 48px;
+      border-right: 1px solid var(--gray-200);
+    }
+
+    .hero-meta-item:last-child { border-right: none; margin-right: 0; }
+
+    .hero-meta-item label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 6px;
+    }
+
+    .hero-meta-item span {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    /* ─── HERO MOCKUP ─── */
+    .hero-mockup-wrapper {
+      margin-top: 80px;
+      animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) 0.4s both;
+    }
+
+    .mockup-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mockup-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+
+    .browser-frame {
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg), 0 0 0 1px var(--gray-200);
+      overflow: hidden;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .browser-bar {
+      background: var(--gray-100);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .browser-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    .browser-dot:nth-child(1) { background: #FF5F57; }
+    .browser-dot:nth-child(2) { background: #FEBC2E; }
+    .browser-dot:nth-child(3) { background: #28C840; }
+
+    .browser-url {
+      flex: 1;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--gray-500);
+      max-width: 360px;
+    }
+
+    /* ─── ALELO SITE MOCKUP ─── */
+    .alelo-site {
+      background: var(--white);
+      font-family: inherit;
+    }
+
+    .alelo-nav-mock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .alelo-logo-mock {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: -0.03em;
+    }
+
+    .alelo-nav-items {
+      display: flex;
+      gap: 24px;
+    }
+
+    .alelo-nav-item {
+      font-size: 12px;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .alelo-hero-section {
+      background: linear-gradient(135deg, #F0FAF6 0%, #E8F7F0 100%);
+      padding: 40px 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .alelo-hero-text h2 {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--gray-900);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .alelo-hero-text p {
+      font-size: 13px;
+      color: var(--gray-600);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .alelo-cta {
+      display: inline-block;
+      background: var(--green);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+
+    .alelo-profile-selector {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .alelo-profile-selector p {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gray-700);
+      margin-bottom: 12px;
+    }
+
+    .alelo-profile-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .alelo-profile-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid var(--gray-200);
+      color: var(--gray-700);
+      transition: all 0.2s;
+    }
+
+    .alelo-profile-btn.active {
+      border-color: var(--green);
+      background: var(--green-xlight);
+      color: var(--green);
+    }
+
+    .alelo-products-section {
+      padding: 24px 32px;
+    }
+
+    .alelo-products-section h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .alelo-products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .alelo-product-card {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 16px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .alelo-product-card:hover {
+      border-color: var(--green);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .alelo-product-card.featured {
+      background: var(--green-xlight);
+      border-color: var(--green);
+    }
+
+    .alelo-product-tag {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: var(--green-light);
+      padding: 2px 8px;
+      border-radius: 100px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .alelo-product-card h4 {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+
+    .alelo-product-card p {
+      font-size: 11px;
+      color: var(--gray-500);
+      line-height: 1.4;
+    }
+
+    .alelo-product-card .alelo-card-cta {
+      display: block;
+      margin-top: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    /* ─── SECTION BASE ─── */
+    .section-wrap {
+      padding: 120px 56px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--green);
+      border-radius: 2px;
+    }
+
+    h2.section-title {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--gray-900);
+      margin-bottom: 20px;
+    }
+
+    .section-lead {
+      font-size: 17px;
+      color: var(--gray-600);
+      max-width: 560px;
+      line-height: 1.75;
+      margin-bottom: 64px;
+    }
+
+    .bg-gray { background: var(--gray-50) !important; }
+    .bg-dark {
+      background: var(--gray-900);
+      color: var(--white);
+    }
+
+    /* ─── PROBLEM ─── */
+    .problem-wrap {
+      background: var(--gray-900);
+      color: var(--white);
+      padding: 100px 56px;
+    }
+
+    .problem-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .quote-block {
+      font-size: clamp(22px, 2.8vw, 34px);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.025em;
+      color: var(--white);
+      padding: 32px 40px;
+      border-left: 4px solid var(--green-mid);
+      background: rgba(0,168,107,0.06);
+      border-radius: 0 16px 16px 0;
+      margin-bottom: 64px;
+      max-width: 700px;
+    }
+
+    .symptoms-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .symptom-card {
+      background: rgba(255,255,255,0.04);
+      padding: 32px 28px;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.3s;
+    }
+
+    .symptom-card:hover { background: rgba(255,255,255,0.07); }
+
+    .symptom-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--green-mid);
+      margin-bottom: 16px;
+    }
+
+    .symptom-card p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.65;
+    }
+
+    /* ─── GOALS ─── */
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .goal-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 36px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .goal-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+
+    .goal-num {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--green-light);
+      line-height: 1;
+      min-width: 44px;
+      background: linear-gradient(135deg, var(--green), var(--green-mid));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .goal-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .goal-card p {
+      font-size: 14px;
+      color: var(--gray-500);
+      line-height: 1.65;
+    }
+
+    /* ─── DISCOVERY ─── */
+    .discovery-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      margin-top: 56px;
+    }
+
+    .disc-block h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .disc-block p {
+      font-size: 14px;
+      color: var(--gray-600);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .finding-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .finding-list li {
+      display: flex;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--gray-700);
+      line-height: 1.5;
+      align-items: flex-start;
+    }
+
+    .finding-list li .arrow {
+      color: var(--green);
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ─── DATA TABLE ─── */
+    .table-wrap {
+      margin-top: 56px;
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 14px 24px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-500);
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--gray-100);
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--gray-50); }
+
+    tbody td {
+      padding: 16px 24px;
+      color: var(--gray-700);
+    }
+
+    tbody td:first-child {
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+    }
+
+    .badge-high { background: #E6F4EF; color: #00875A; }
+    .badge-high::before { background: #00875A; }
+    .badge-mid  { background: #FEF3E2; color: #D97706; }
+    .badge-mid::before { background: #D97706; }
+    .badge-low  { background: var(--gray-100); color: var(--gray-500); }
+    .badge-low::before { background: var(--gray-400); }
+
+    .problem-text { color: var(--red); font-size: 13px; font-weight: 500; }
+    .warn-text    { color: var(--accent); font-size: 13px; font-weight: 500; }
+    .ok-text      { color: var(--gray-500); font-size: 13px; }
+
+    /* ─── PERSONAS ─── */
+    .personas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 56px;
+    }
+
+    .persona-card {
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 36px 28px;
+      background: var(--white);
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .persona-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-4px);
+    }
+
+    .persona-icon {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: var(--green-xlight);
+      border: 2px solid var(--green-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .persona-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .persona-seek {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 12px;
+    }
+
+    .persona-card p {
+      font-size: 14px;
+      color: var(--gray-600);
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .frustration-box {
+      background: #FFF5F5;
+      border: 1px solid #FED7D7;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      color: #C53030;
+      line-height: 1.5;
+    }
+
+    /* ─── CHART ─── */
+    .chart-section {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 40px;
+      margin-top: 56px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 6px;
+    }
+
+    .chart-sub {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-bottom: 40px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      height: 180px;
+    }
+
+    .bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bar-wrap {
+      width: 100%;
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      height: 140px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 6px 6px 0 0;
+      transition: opacity 0.2s;
+    }
+
+    .bar:hover { opacity: 0.85; }
+
+    .bar-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-align: center;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--gray-600);
+    }
+
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 3px;
+    }
+
+    /* ─── PRINCIPLES ─── */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 56px;
+    }
+
+    .principle-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .principle-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+
+    .principle-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--green), var(--green-mid));
+    }
+
+    .principle-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .principle-card p {
+      font-size: 14px;
+      color: var(--gray-500);
+      line-height: 1.65;
+    }
+
+    /* ─── ARCHITECTURE ─── */
+    .arch-box {
+      margin-top: 56px;
+      border: 1px solid var(--gray-200);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .arch-zone {
+      padding: 36px 40px;
+      border-bottom: 1px solid var(--gray-200);
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 32px;
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    .arch-zone:last-child { border-bottom: none; }
+    .arch-zone:hover { background: var(--gray-50); }
+
+    .arch-zone-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .arch-num {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .arch-zone-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gray-900);
+    }
+
+    .arch-zone-sub {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 3px;
+    }
+
+    .arch-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--gray-200);
+      color: var(--gray-700);
+      background: var(--white);
+    }
+
+    .chip.active {
+      background: var(--green-xlight);
+      border-color: rgba(0,135,90,0.25);
+      color: var(--green);
+    }
+
+    /* ─── HIERARCHY ─── */
+    .hierarchy-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 56px;
+    }
+
+    .hier-card {
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 28px 22px;
+      background: var(--white);
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .hier-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+
+    .hier-card.top {
+      background: linear-gradient(160deg, var(--green-xlight), #EEFAF4);
+      border-color: rgba(0,135,90,0.2);
+    }
+
+    .hier-pos {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 10px;
+    }
+
+    .hier-card.top .hier-pos { color: var(--green); }
+
+    .hier-card h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .hier-card p {
+      font-size: 13px;
+      color: var(--gray-500);
+      line-height: 1.55;
+    }
+
+    .hier-tag {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 3px 10px;
+      background: var(--green-light);
+      color: var(--green);
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* ─── SCREENS GALLERY ─── */
+    .screens-section {
+      background: var(--gray-50);
+      padding: 100px 56px;
+    }
+
+    .screens-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .screens-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 56px;
+    }
+
+    .screen-item {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--gray-200);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s;
+    }
+
+    .screen-item:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.14);
+    }
+
+    .screen-item.large {
+      grid-column: span 2;
+    }
+
+    .screen-caption {
+      padding: 16px 20px;
+      background: var(--white);
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .screen-caption-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .screen-caption-sub {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+
+    /* ─── SCREEN MOCKUPS ─── */
+
+    /* Onboarding screen */
+    .screen-onboarding {
+      background: var(--white);
+      padding: 32px;
+    }
+
+    .onb-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .onb-header .alelo-logo-mock {
+      display: block;
+      margin-bottom: 24px;
+    }
+
+    .onb-header h3 {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gray-900);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .onb-header p {
+      font-size: 14px;
+      color: var(--gray-500);
+    }
+
+    .onb-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .onb-option {
+      border: 2px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .onb-option:hover,
+    .onb-option.active {
+      border-color: var(--green);
+      background: var(--green-xlight);
+    }
+
+    .onb-option .icon { font-size: 28px; display: block; margin-bottom: 10px; }
+    .onb-option h4 { font-size: 13px; font-weight: 800; color: var(--gray-900); margin-bottom: 4px; }
+    .onb-option p  { font-size: 11px; color: var(--gray-500); line-height: 1.4; }
+
+    .onb-continue {
+      display: block;
+      width: 100%;
+      background: var(--green);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    /* Product page screen */
+    .screen-product {
+      background: var(--white);
+    }
+
+    .prod-hero {
+      background: linear-gradient(135deg, #E8F7F0, #F0FAF6);
+      padding: 28px 28px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .prod-breadcrumb {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-bottom: 12px;
+    }
+
+    .prod-hero-text h2 {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gray-900);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .prod-hero-text p {
+      font-size: 12px;
+      color: var(--gray-600);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .prod-features {
+      padding: 24px 28px;
+    }
+
+    .prod-features h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 16px;
+    }
+
+    .prod-feature-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .prod-feature {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--gray-700);
+    }
+
+    .prod-feature::before {
+      content: '✓';
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Card visual */
+    .card-visual {
+      background: linear-gradient(135deg, #00875A, #00D4A0);
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-visual::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .card-chip {
+      width: 28px; height: 20px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .card-number {
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.2em;
+      margin-bottom: 6px;
+    }
+
+    .card-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    /* RH Portal screen */
+    .screen-rh {
+      background: var(--white);
+    }
+
+    .rh-header {
+      background: var(--gray-900);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rh-header-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .rh-header-tag {
+      font-size: 11px;
+      background: var(--green);
+      color: var(--white);
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-weight: 600;
+    }
+
+    .rh-content {
+      padding: 24px;
+    }
+
+    .rh-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .rh-stat {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .rh-stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gray-900);
+      letter-spacing: -0.02em;
+    }
+
+    .rh-stat-label {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+
+    .rh-table-mock {
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .rh-table-header {
+      background: var(--gray-50);
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rh-table-header span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+    }
+
+    .rh-table-row {
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 8px;
+      border-top: 1px solid var(--gray-100);
+      align-items: center;
+    }
+
+    .rh-table-row span {
+      font-size: 12px;
+      color: var(--gray-700);
+    }
+
+    .rh-table-row .name { font-weight: 600; color: var(--gray-900); }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    /* App mobile screen */
+    .screen-app {
+      background: var(--gray-900);
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      background: var(--white);
+      border-radius: 24px;
+      width: 180px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .phone-status {
+      background: var(--green);
+      padding: 8px 16px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phone-status span {
+      font-size: 10px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .phone-balance {
+      background: var(--green);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .phone-balance-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .phone-balance-value {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -0.03em;
+    }
+
+    .phone-actions {
+      display: flex;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .phone-action {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      border-right: 1px solid var(--gray-100);
+    }
+
+    .phone-action:last-child { border-right: none; }
+    .phone-action-icon { font-size: 16px; display: block; margin-bottom: 4px; }
+    .phone-action-label { font-size: 9px; color: var(--gray-500); }
+
+    .phone-transactions {
+      padding: 10px 12px;
+    }
+
+    .phone-tx-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 10px;
+    }
+
+    .phone-tx {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .phone-tx:last-child { border-bottom: none; }
+
+    .phone-tx-name {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .phone-tx-date {
+      font-size: 9px;
+      color: var(--gray-400);
+    }
+
+    .phone-tx-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    /* ─── METRICS ─── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 56px;
+    }
+
+    .metric-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 36px 32px;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .metric-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+
+    .metric-card.featured {
+      background: linear-gradient(160deg, var(--green-xlight), #F0FAF6);
+      border-color: rgba(0,135,90,0.2);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 16px;
+    }
+
+    .metric-value {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric-card.featured .metric-value { font-size: 28px; line-height: 1.2; }
+
+    .metric-desc {
+      font-size: 14px;
+      color: var(--gray-500);
+      line-height: 1.6;
+    }
+
+    .metric-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-light);
+      padding: 4px 10px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+    }
+
+    /* ─── LEARNINGS ─── */
+    .learnings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 56px;
+    }
+
+    .learning-card {
+      border-radius: 16px;
+      padding: 36px 28px;
+      border: 1px solid var(--gray-200);
+    }
+
+    .learning-type {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .learning-card.l1 { background: var(--green-xlight); border-color: rgba(0,135,90,0.2); }
+    .learning-card.l1 .learning-type { color: var(--green); }
+    .learning-card.l2 { background: #FFFBF0; border-color: #FDE68A; }
+    .learning-card.l2 .learning-type { color: #D97706; }
+    .learning-card.l3 { background: #F5F3FF; border-color: #DDD6FE; }
+    .learning-card.l3 .learning-type { color: #7C3AED; }
+
+    .learning-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .learning-card p {
+      font-size: 14px;
+      color: var(--gray-600);
+      line-height: 1.65;
+    }
+
+    /* ─── TOOLS ─── */
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 48px;
+    }
+
+    .tool-chip {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 100px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-700);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .tool-chip:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--gray-900);
+      padding: 72px 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-left {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -0.02em;
+    }
+
+    .footer-left span { color: var(--green-mid); }
+
+    .footer-right {
+      display: flex;
+      gap: 28px;
+    }
+
+    .footer-right a {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.45);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-right a:hover { color: var(--white); }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      height: 1px;
+      background: var(--gray-200);
+      margin: 0 56px;
+    }
+
+    /* ─── HAMBURGER ─── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px 4px;
+      background: none;
+      border: none;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--gray-700);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .nav-mobile-menu {
+      display: none;
+      position: fixed;
+      top: 57px; left: 0; right: 0;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 8px 24px 20px;
+      box-shadow: var(--shadow);
+      z-index: 99;
+      flex-direction: column;
+    }
+    .nav-mobile-menu.open { display: flex; }
+    .nav-mobile-menu a {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray-700);
+      text-decoration: none;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-100);
+      transition: color 0.2s;
+    }
+    .nav-mobile-menu a:last-child { border-bottom: none; }
+    .nav-mobile-menu a:hover { color: var(--green); }
+
+    /* ─── RESPONSIVE — tablet ─── */
+    @media (max-width: 960px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+
+      .hero { padding: 100px 24px 80px; }
+      .section-wrap { padding: 80px 24px !important; }
+      .problem-wrap { padding: 80px 24px; }
+      .screens-section { padding: 80px 24px; }
+      .bg-section { padding: 80px 24px !important; }
+      .divider { margin: 0 24px; }
+
+      .symptoms-grid { grid-template-columns: 1fr 1fr; }
+      .goals-grid { grid-template-columns: 1fr; }
+      .discovery-cols { grid-template-columns: 1fr; gap: 32px; }
+      .personas-grid { grid-template-columns: 1fr; }
+      .principles-grid { grid-template-columns: 1fr; }
+      .hierarchy-row { grid-template-columns: 1fr 1fr; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .learnings-grid { grid-template-columns: 1fr; }
+      .screens-grid { grid-template-columns: 1fr; }
+      .screen-item.large { grid-column: span 1; }
+      .arch-zone { grid-template-columns: 1fr; gap: 20px; }
+
+      .hero-meta { flex-wrap: wrap; gap: 16px; }
+      .hero-meta-item { padding-right: 24px; margin-right: 24px; }
+
+      .quote-block { padding: 24px 28px; }
+
+      .alelo-hero-section { grid-template-columns: 1fr; }
+      .alelo-products-grid { grid-template-columns: 1fr 1fr; }
+      .alelo-nav-items { display: none; }
+
+      .prod-hero { grid-template-columns: 1fr; }
+      .prod-feature-list { grid-template-columns: 1fr; }
+      .rh-stats { grid-template-columns: 1fr 1fr; }
+      .onb-options { grid-template-columns: 1fr 1fr; }
+
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { min-width: 520px; }
+
+      footer { flex-direction: column; gap: 28px; padding: 48px 24px; align-items: flex-start; }
+      .footer-right { flex-wrap: wrap; gap: 16px; }
+    }
+
+    /* ─── RESPONSIVE — mobile ─── */
+    @media (max-width: 640px) {
+      nav { padding: 14px 16px; }
+      .hero { padding: 90px 16px 60px; }
+      .hero-desc { font-size: 15px; margin-top: 16px; }
+      .hero-mockup-wrapper { display: none; }
+
+      .section-wrap { padding: 56px 16px !important; }
+      .problem-wrap { padding: 56px 16px; }
+      .screens-section { padding: 56px 16px; }
+      .bg-section { padding: 56px 16px !important; }
+      .divider { margin: 0 16px; }
+      footer { padding: 40px 16px; }
+
+      .symptoms-grid { grid-template-columns: 1fr; }
+      .hierarchy-row { grid-template-columns: 1fr; }
+      .alelo-products-grid { grid-template-columns: 1fr; }
+      .rh-stats { grid-template-columns: 1fr; }
+      .onb-options { grid-template-columns: 1fr; }
+
+      h2.section-title { font-size: 26px; letter-spacing: -0.02em; }
+      .section-lead { font-size: 15px; margin-bottom: 40px; }
+      .metric-value { font-size: 40px; }
+
+      .hero-meta { gap: 0; }
+      .hero-meta-item {
+        padding-right: 0;
+        margin-right: 0;
+        border-right: none;
+        width: 50%;
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--gray-200);
+      }
+      .hero-meta-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+
+      .goal-card { padding: 20px 18px; gap: 12px; }
+      .principle-card { padding: 20px 18px; }
+      .persona-card { padding: 20px 18px; }
+      .metric-card { padding: 20px 18px; }
+      .learning-card { padding: 20px 18px; }
+      .hier-card { padding: 18px 14px; }
+      .symptom-card { padding: 24px 20px; }
+
+      .chart-section { padding: 20px 16px; }
+      .bar-chart { gap: 8px; height: 160px; }
+      .bar-wrap { height: 120px; }
+      .chart-title { font-size: 14px; }
+      .chart-sub { font-size: 12px; margin-bottom: 24px; }
+      .chart-legend { flex-wrap: wrap; gap: 12px; }
+
+      .screen-caption { flex-wrap: wrap; gap: 8px; }
+      .alelo-profile-btns { flex-direction: column; gap: 6px; }
+
+      .arch-zone { padding: 20px 16px; }
+      .arch-chips { gap: 6px; }
+      .chip { font-size: 11px; padding: 5px 10px; }
+
+      .tools-row { gap: 8px; }
+      .tool-chip { font-size: 13px; padding: 8px 16px; }
+
+      .goal-num { font-size: 32px; min-width: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="../ThaisEiras.html" style="font-size:13px; color:#8B8E9D; text-decoration:none; letter-spacing:0.02em; transition:color 0.2s;" onmouseover="this.style.color='#1A1D26'" onmouseout="this.style.color='#8B8E9D'">← Voltar</a>
+    <span class="nav-logo">Portfolio · Product Design</span>
+    <ul class="nav-links">
+      <li><a href="#problema">Problema</a></li>
+      <li><a href="#discovery">Discovery</a></li>
+      <li><a href="#interfaces">Interfaces</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <div class="nav-mobile-menu" id="mobileMenu">
+    <a href="#problema" class="nav-mobile-link">Problema</a>
+    <a href="#discovery" class="nav-mobile-link">Discovery</a>
+    <a href="#interfaces" class="nav-mobile-link">Interfaces</a>
+    <a href="#resultados" class="nav-mobile-link">Resultados</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-bg-circle c1"></div>
+    <div class="hero-bg-circle c2"></div>
+
+    <div class="hero-tag">Case Study · Confidencial · 2024</div>
+
+    <h1>Redesign da homepage e <em>organização de serviços</em></h1>
+
+    <p class="hero-desc">
+      Como transformamos uma interface com múltiplos produtos sem hierarquia em uma jornada clara — aumentando em 61% a adoção dos serviços estratégicos.
+    </p>
+
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <label>Papel</label>
+        <span>Product Designer</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Tipo</label>
+        <span>Redesign · Design System</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Duração</label>
+        <span>6 meses</span>
+      </div>
+      <div class="hero-meta-item">
+        <label>Equipe</label>
+        <span>Designer, Researcher, Dados, Dev</span>
+      </div>
+    </div>
+
+    <!-- HERO MOCKUP — interface final -->
+    <div class="hero-mockup-wrapper">
+      <div class="mockup-label">Interface final — homepage redesenhada</div>
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <div class="browser-dot"></div>
+            <div class="browser-dot"></div>
+            <div class="browser-dot"></div>
+          </div>
+          <div class="browser-url">cliente.com.br</div>
+        </div>
+        <div class="alelo-site">
+          <div class="alelo-nav-mock">
+            <span class="alelo-logo-mock">cliente</span>
+            <div class="alelo-nav-items">
+              <span class="alelo-nav-item">Empresas</span>
+              <span class="alelo-nav-item">Estabelecimentos</span>
+              <span class="alelo-nav-item">Meu App</span>
+            </div>
+          </div>
+          <div class="alelo-hero-section">
+            <div class="alelo-hero-text">
+              <h2>Benefícios para todos os tamanhos de empresa</h2>
+              <p>Selecione seu perfil e descubra a solução ideal para o seu negócio.</p>
+              <div class="alelo-profile-selector">
+                <p>Em qual perfil você se encaixa?</p>
+                <div class="alelo-profile-btns">
+                  <div class="alelo-profile-btn active">Empresa</div>
+                  <div class="alelo-profile-btn">Estabelecimento</div>
+                  <div class="alelo-profile-btn">Sou cliente</div>
+                </div>
+              </div>
+            </div>
+            <div style="background:rgba(255,255,255,0.6); border-radius:12px; padding:20px; text-align:center;">
+              <div style="font-size:40px; margin-bottom:8px;">🎉</div>
+              <div style="font-size:13px; font-weight:700; color:var(--gray-900);">Benefício Flex agora no<br>Google Pay</div>
+              <div style="font-size:11px; color:var(--gray-500); margin-top:6px;">Pagamentos por aproximação</div>
+            </div>
+          </div>
+          <div class="alelo-products-section">
+            <h3>Soluções para sua empresa — ordenadas por relevância</h3>
+            <div class="alelo-products-grid">
+              <div class="alelo-product-card featured">
+                <div class="alelo-product-tag">Mais contratado</div>
+                <h4>Benefício Total</h4>
+                <p>Alimentação, Refeição e Benefícios</p>
+                <span class="alelo-card-cta">Conhecer →</span>
+              </div>
+              <div class="alelo-product-card">
+                <div class="alelo-product-tag">Rede Elo</div>
+                <h4>Benefício Flex</h4>
+                <p>Benefício flexível com saldo livre</p>
+                <span class="alelo-card-cta">Conhecer →</span>
+              </div>
+              <div class="alelo-product-card">
+                <h4>Gestão de VT</h4>
+                <p>Vale-transporte otimizado</p>
+                <span class="alelo-card-cta">Conhecer →</span>
+              </div>
+              <div class="alelo-product-card">
+                <h4>Pagamentos</h4>
+                <p>Despesas e premiações</p>
+                <span class="alelo-card-cta">Conhecer →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PROBLEMA -->
+  <div class="problem-wrap" id="problema">
+    <div class="problem-inner">
+      <div class="section-label" style="color:var(--green-mid);">
+        <span style="background:var(--green-mid); width:24px; height:2px; display:inline-block; border-radius:2px;"></span>
+        O Problema
+      </div>
+      <div class="quote-block animate">"Tudo estava lá. Mas nada se destacava — a interface cresceu organicamente por anos sem critério de hierarquia."</div>
+      <div class="symptoms-grid">
+        <div class="symptom-card animate delay-1">
+          <div class="symptom-num">01</div>
+          <p>Usuários de RH não conseguiam distinguir qual produto era ideal para o tamanho da sua empresa, gerando abandono no início da jornada.</p>
+        </div>
+        <div class="symptom-card animate delay-2">
+          <div class="symptom-num">02</div>
+          <p>Taxa de adoção do Benefício Flex estava 40% abaixo da meta, apesar do alto interesse latente detectado nos dados de busca.</p>
+        </div>
+        <div class="symptom-card animate delay-3">
+          <div class="symptom-num">03</div>
+          <p>O fluxo de credenciamento para estabelecimentos estava escondido em CTA de baixa visibilidade, competindo com conteúdo de RH.</p>
+        </div>
+        <div class="symptom-card animate delay-4">
+          <div class="symptom-num">04</div>
+          <p>O mesmo produto aparecia em média 3 vezes na mesma página sem diferenciação de contexto, criando ruído e confusão cognitiva.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJETIVOS -->
+  <div class="section-wrap" id="objetivos">
+    <div class="section-label animate">Objetivos</div>
+    <h2 class="section-title animate delay-1">O que precisávamos resolver</h2>
+    <div class="goals-grid">
+      <div class="goal-card animate delay-1">
+        <div class="goal-num">01</div>
+        <div>
+          <h3>Aumentar adoção dos serviços estratégicos</h3>
+          <p>Benefício Flex e pagamentos digitais estavam abaixo da meta mesmo com alta demanda latente nos dados de busca.</p>
+        </div>
+      </div>
+      <div class="goal-card animate delay-2">
+        <div class="goal-num">02</div>
+        <div>
+          <h3>Criar hierarquia baseada em dados</h3>
+          <p>Alinhar a ordem de apresentação dos produtos ao interesse real dos usuários, não à ordem de lançamento.</p>
+        </div>
+      </div>
+      <div class="goal-card animate delay-3">
+        <div class="goal-num">03</div>
+        <div>
+          <h3>Separar jornadas por perfil</h3>
+          <p>Empresa, Estabelecimento e Colaborador precisavam de entradas distintas e não concorrentes na interface.</p>
+        </div>
+      </div>
+      <div class="goal-card animate delay-4">
+        <div class="goal-num">04</div>
+        <div>
+          <h3>Implementar sobre o novo Design System</h3>
+          <p>Garantir consistência com os portais internos e preparar a interface para crescer com o produto.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- DISCOVERY -->
+  <div class="section-wrap" id="discovery">
+    <div class="section-label animate">Discovery</div>
+    <h2 class="section-title animate delay-1">Entender antes de redesenhar</h2>
+    <p class="section-lead animate delay-2">Antes de qualquer decisão visual, mapeamos tudo que existia e cruzamos com dados reais de comportamento.</p>
+
+    <div class="discovery-cols">
+      <div class="disc-block animate">
+        <h3>Sitemap As Is</h3>
+        <p>O primeiro passo foi construir o sitemap do estado atual para ter visibilidade completa de todos os serviços, sobreposições e caminhos disponíveis ao usuário.</p>
+        <ul class="finding-list">
+          <li><span class="arrow">→</span> 4 produtos principais apareciam em média <strong>3x cada</strong> na mesma página</li>
+          <li><span class="arrow">→</span> 3 portais distintos sem hierarquia de entrada clara</li>
+          <li><span class="arrow">→</span> O fluxo "Quero Cliente" era ativado por um CTA genérico no meio da página</li>
+          <li><span class="arrow">→</span> 14 seções de conteúdo identificadas, com 38% de sobreposição entre elas</li>
+        </ul>
+      </div>
+      <div class="disc-block animate delay-2">
+        <h3>Pesquisa Quantitativa</h3>
+        <p>Com o sitemap em mãos, cruzamos analytics, busca interna e dados de CRM para entender o que os usuários realmente buscavam e onde estavam desistindo.</p>
+        <ul class="finding-list">
+          <li><span class="arrow">→</span> Scroll depth médio de apenas 34% — a maioria nunca via os produtos principais</li>
+          <li><span class="arrow">→</span> "Benefício Flex" era o 2º termo mais buscado internamente</li>
+          <li><span class="arrow">→</span> CTR médio nos CTAs de produto: 2.1%</li>
+          <li><span class="arrow">→</span> Taxa de início do fluxo "Quero Cliente": 8.4% das sessões</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-section animate">
+      <div class="chart-title">Interesse real vs. posição na página (As Is)</div>
+      <div class="chart-sub">Quanto maior o interesse, mais abaixo estava o produto — desalinhamento claro</div>
+      <div class="bar-chart">
+        <div class="bar-group">
+          <div class="bar-wrap">
+            <div class="bar" style="height:82%; background:var(--green); --h:82%;"></div>
+            <div class="bar" style="height:52%; background:var(--gray-200); --h:52%;"></div>
+          </div>
+          <div class="bar-label">Benefício Total</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-wrap">
+            <div class="bar" style="height:76%; background:var(--green); --h:76%;"></div>
+            <div class="bar" style="height:38%; background:var(--gray-200); --h:38%;"></div>
+          </div>
+          <div class="bar-label">Benefício Flex</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-wrap">
+            <div class="bar" style="height:58%; background:var(--green); --h:58%;"></div>
+            <div class="bar" style="height:38%; background:var(--gray-200); --h:38%;"></div>
+          </div>
+          <div class="bar-label">Gestão VT</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-wrap">
+            <div class="bar" style="height:44%; background:var(--green); --h:44%;"></div>
+            <div class="bar" style="height:63%; background:var(--gray-200); --h:63%;"></div>
+          </div>
+          <div class="bar-label">Pagamentos</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-wrap">
+            <div class="bar" style="height:18%; background:var(--green); --h:18%;"></div>
+            <div class="bar" style="height:78%; background:var(--gray-200); --h:78%;"></div>
+          </div>
+          <div class="bar-label">Natal/Cultura</div>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div> Interesse real (dados de busca e CRM)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gray-200);"></div> Posição relativa na página antiga</div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap animate">
+      <table>
+        <thead>
+          <tr>
+            <th>Serviço</th>
+            <th>Posição — As Is</th>
+            <th>Interesse real</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Benefício Total</td>
+            <td>Seção 5 — abaixo do fold</td>
+            <td><span class="badge badge-high">Alto</span></td>
+            <td class="problem-text">Enterrado. Maior produto, menor visibilidade.</td>
+          </tr>
+          <tr>
+            <td>Benefício Flex</td>
+            <td>Seção 6</td>
+            <td><span class="badge badge-high">Alto — PMEs</span></td>
+            <td class="problem-text">2º mais buscado, sem destaque próprio.</td>
+          </tr>
+          <tr>
+            <td>Gestão de VT</td>
+            <td>Seção 6</td>
+            <td><span class="badge badge-mid">Médio-alto</span></td>
+            <td class="warn-text">Mesclado com outros produtos sem diferenciação.</td>
+          </tr>
+          <tr>
+            <td>Soluções de Pagamento</td>
+            <td>Seção 4</td>
+            <td><span class="badge badge-mid">Médio</span></td>
+            <td class="ok-text">Posição razoável para o nível de interesse.</td>
+          </tr>
+          <tr>
+            <td>Cartão Presente / Cultura</td>
+            <td>Mesma seção dos principais</td>
+            <td><span class="badge badge-low">Sazonal</span></td>
+            <td class="problem-text">Disputava espaço primário com produtos perenes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PERSONAS -->
+  <div class="section-wrap bg-gray" style="max-width:none;">
+    <div style="max-width:1200px; margin:0 auto;">
+      <div class="section-label animate">Análise por Perfil</div>
+      <h2 class="section-title animate delay-1">Três jornadas, três frustrações distintas</h2>
+      <p class="section-lead animate delay-2">A interface tentava servir três públicos simultaneamente — sem deixar nenhum com uma jornada clara.</p>
+      <div class="personas-grid">
+        <div class="persona-card animate delay-1">
+          <div class="persona-icon">🏢</div>
+          <h3>Empresa (RH)</h3>
+          <div class="persona-seek">O que busca</div>
+          <p>Qual produto atende ao PAT? Qual o custo por colaborador? Como fazer o pedido em lote para minha equipe de 200 pessoas?</p>
+          <div class="frustration-box">Não conseguia distinguir Benefício Total de Benefício Flex — os dois apareciam na mesma seção sem diferenciação de contexto ou indicação de perfil ideal.</div>
+        </div>
+        <div class="persona-card animate delay-2">
+          <div class="persona-icon">🏪</div>
+          <h3>Estabelecimento Comercial</h3>
+          <div class="persona-seek">O que busca</div>
+          <p>Como me credencio? Quanto tempo leva? Quais taxas? Quero começar a aceitar os cartões Cliente nos meus 3 restaurantes.</p>
+          <div class="frustration-box">O fluxo de credenciamento estava escondido atrás de um CTA de baixa visibilidade, concorrendo com todo o conteúdo de RH da página.</div>
+        </div>
+        <div class="persona-card animate delay-3">
+          <div class="persona-icon">👤</div>
+          <h3>Colaborador (usuário do cartão)</h3>
+          <div class="persona-seek">O que busca</div>
+          <p>Como acesso minha conta? Onde uso meu cartão? Como configuro o pagamento pelo celular?</p>
+          <div class="frustration-box">O acesso ao portal Meu App competia visualmente com os portais de RH e Estabelecimento na barra de navegação, sem distinção clara.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PRINCÍPIOS -->
+  <div class="section-wrap">
+    <div class="section-label animate">Definição</div>
+    <h2 class="section-title animate delay-1">Princípios que guiaram o redesign</h2>
+    <p class="section-lead animate delay-2">Decisões baseadas em critérios objetivos, não em preferências — essencial para alinhar stakeholders.</p>
+
+    <div class="principles-grid">
+      <div class="principle-card animate delay-1">
+        <h3>Separação imediata de contexto</h3>
+        <p>O usuário deve se identificar no início da jornada — Empresa, Estabelecimento ou Cliente — antes de ver qualquer produto. Isso reduz o ruído cognitivo desde a primeira interação.</p>
+      </div>
+      <div class="principle-card animate delay-2">
+        <h3>Hierarquia baseada em dados</h3>
+        <p>A ordem de apresentação dos produtos reflete intenção real de uso medida em dados — não ordem de lançamento, receita ou importância percebida por stakeholders internos.</p>
+      </div>
+      <div class="principle-card animate delay-3">
+        <h3>Uma entrada por produto</h3>
+        <p>Cada serviço aparece uma única vez, no contexto correto, com proposta de valor clara e CTA direto. Duplicações foram eliminadas completamente.</p>
+      </div>
+      <div class="principle-card animate delay-4">
+        <h3>Remoção do ruído sazonal</h3>
+        <p>Produtos como Natal e Cultura saem do fluxo principal e ganham espaço dedicado na loja — sem disputar visibilidade com produtos estratégicos perenes.</p>
+      </div>
+    </div>
+
+    <!-- ARQUITETURA -->
+    <div style="margin-top:64px;">
+      <div class="section-label animate" style="margin-bottom:16px;">Nova arquitetura de informação</div>
+      <div class="arch-box animate">
+        <div class="arch-zone">
+          <div class="arch-zone-left">
+            <div class="arch-num">1</div>
+            <div>
+              <div class="arch-zone-title">Identificação de perfil</div>
+              <div class="arch-zone-sub">Acima do fold — primeira ação do usuário</div>
+            </div>
+          </div>
+          <div class="arch-chips">
+            <span class="chip active">Empresa</span>
+            <span class="chip active">Estabelecimento</span>
+            <span class="chip active">Sou Cliente</span>
+          </div>
+        </div>
+        <div class="arch-zone">
+          <div class="arch-zone-left">
+            <div class="arch-num">2</div>
+            <div>
+              <div class="arch-zone-title">Produtos por perfil</div>
+              <div class="arch-zone-sub">Ordenados por intenção real de uso — dinâmico por seleção</div>
+            </div>
+          </div>
+          <div class="arch-chips">
+            <span class="chip active">Benefício Total</span>
+            <span class="chip active">Benefício Flex</span>
+            <span class="chip active">Gestão de VT</span>
+            <span class="chip">Soluções de Pagamento</span>
+            <span class="chip">Benefícios Flexíveis</span>
+          </div>
+        </div>
+        <div class="arch-zone">
+          <div class="arch-zone-left">
+            <div class="arch-num">3</div>
+            <div>
+              <div class="arch-zone-title">Conversão e suporte</div>
+              <div class="arch-zone-sub">Formulário, loja e canais — sem concorrer com produtos</div>
+            </div>
+          </div>
+          <div class="arch-chips">
+            <span class="chip">Formulário de proposta</span>
+            <span class="chip">Loja Cliente</span>
+            <span class="chip">Canais de atendimento</span>
+            <span class="chip">FAQ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HIERARQUIA -->
+    <div style="margin-top:64px;">
+      <div class="section-label animate" style="margin-bottom:16px;">Nova ordem dos produtos — perfil Empresa</div>
+      <div class="hierarchy-row">
+        <div class="hier-card top animate delay-1">
+          <div class="hier-pos">Posição 1</div>
+          <h3>Benefício Total</h3>
+          <p>Maior volume de interesse. Alimentação, refeição e benefícios em um único cartão.</p>
+          <span class="hier-tag">Mais contratado</span>
+        </div>
+        <div class="hier-card animate delay-2">
+          <div class="hier-pos">Posição 2</div>
+          <h3>Benefício Flex</h3>
+          <p>Alta demanda em PMEs. Destaque para adesão ao PAT e saldo livre flexível.</p>
+        </div>
+        <div class="hier-card animate delay-3">
+          <div class="hier-pos">Posição 3</div>
+          <h3>Gestão de VT</h3>
+          <p>Demanda consistente. Economia de até 35% na gestão do vale-transporte.</p>
+        </div>
+        <div class="hier-card animate delay-4">
+          <div class="hier-pos">Posição 4</div>
+          <h3>Soluções de Pagamento</h3>
+          <p>Produto complementar. Cartão gaveta, home office, despesas e premiações.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- INTERFACES -->
+  <div class="screens-section" id="interfaces">
+    <div class="screens-inner">
+      <div class="section-label animate">Interfaces</div>
+      <h2 class="section-title animate delay-1">Como ficou o produto final</h2>
+      <p class="section-lead animate delay-2">Homepage redesenhada, fluxo de onboarding, página de produto, portal RH e app Meu App — todos sobre o novo Design System.</p>
+
+      <div class="screens-grid">
+
+        <!-- TELA 1 — Onboarding -->
+        <div class="screen-item animate delay-1">
+          <div class="browser-bar">
+            <div class="browser-dots">
+              <div class="browser-dot"></div><div class="browser-dot"></div><div class="browser-dot"></div>
+            </div>
+            <div class="browser-url">cliente.com.br → Quero Cliente</div>
+          </div>
+          <div class="screen-onboarding">
+            <div class="onb-header">
+              <span class="alelo-logo-mock">cliente</span>
+              <h3>Ficamos felizes em te ter por aqui!</h3>
+              <p>Em qual perfil você se encaixa?</p>
+            </div>
+            <div class="onb-options">
+              <div class="onb-option active">
+                <span class="icon">🏢</span>
+                <h4>Quero contratar</h4>
+                <p>Benefícios para minha empresa</p>
+              </div>
+              <div class="onb-option">
+                <span class="icon">🏪</span>
+                <h4>Estabelecimento</h4>
+                <p>Credenciar meu negócio</p>
+              </div>
+              <div class="onb-option">
+                <span class="icon">📣</span>
+                <h4>Indicar Cliente</h4>
+                <p>Para minha empresa</p>
+              </div>
+            </div>
+            <div class="onb-continue">Continuar →</div>
+          </div>
+          <div class="screen-caption">
+            <div>
+              <div class="screen-caption-title">Fluxo de onboarding</div>
+              <div class="screen-caption-sub">Identificação de perfil antes de qualquer produto</div>
+            </div>
+            <span class="badge badge-high">Novo</span>
+          </div>
+        </div>
+
+        <!-- TELA 2 — Página de produto Benefício Flex -->
+        <div class="screen-item animate delay-2">
+          <div class="browser-bar">
+            <div class="browser-dots">
+              <div class="browser-dot"></div><div class="browser-dot"></div><div class="browser-dot"></div>
+            </div>
+            <div class="browser-url">cliente.com.br/empresas/alelo-pod</div>
+          </div>
+          <div class="screen-product">
+            <div class="prod-hero">
+              <div class="prod-hero-text">
+                <div class="prod-breadcrumb">Empresas › Benefícios Flexíveis › Benefício Flex</div>
+                <h2>Benefício Flex</h2>
+                <p>O benefício flexível aceito em toda rede Elo. Aderente ao PAT, com saldo livre para outras modalidades.</p>
+                <div class="alelo-cta">Contratar agora</div>
+              </div>
+              <div>
+                <div class="card-visual">
+                  <div class="card-chip"></div>
+                  <div class="card-number">•••• •••• •••• 4821</div>
+                  <div class="card-name">Benefício Flex</div>
+                </div>
+              </div>
+            </div>
+            <div class="prod-features">
+              <h3>Por que escolher o Benefício Flex?</h3>
+              <div class="prod-feature-list">
+                <div class="prod-feature">Aderente ao PAT</div>
+                <div class="prod-feature">Saldo Livre</div>
+                <div class="prod-feature">Aceito na Rede Elo</div>
+                <div class="prod-feature">Apple Pay e Google Pay</div>
+                <div class="prod-feature">Pagamento por aproximação</div>
+                <div class="prod-feature">Transferência de saldo</div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-caption">
+            <div>
+              <div class="screen-caption-title">Página de produto — Benefício Flex</div>
+              <div class="screen-caption-sub">Hierarquia clara e CTA direto acima do fold</div>
+            </div>
+            <span class="badge badge-high">+61% adoção</span>
+          </div>
+        </div>
+
+        <!-- TELA 3 — Portal RH -->
+        <div class="screen-item animate delay-3">
+          <div class="browser-bar">
+            <div class="browser-dots">
+              <div class="browser-dot"></div><div class="browser-dot"></div><div class="browser-dot"></div>
+            </div>
+            <div class="browser-url">minhaempresa.cliente.com.br</div>
+          </div>
+          <div class="screen-rh">
+            <div class="rh-header">
+              <div class="rh-header-title">Portal RH</div>
+              <div class="rh-header-tag">[Empresa Cliente]</div>
+            </div>
+            <div class="rh-content">
+              <div class="rh-stats">
+                <div class="rh-stat">
+                  <div class="rh-stat-val">347</div>
+                  <div class="rh-stat-label">Colaboradores ativos</div>
+                </div>
+                <div class="rh-stat">
+                  <div class="rh-stat-val">R$ 48.230</div>
+                  <div class="rh-stat-label">Saldo carregado este mês</div>
+                </div>
+                <div class="rh-stat">
+                  <div class="rh-stat-val">12</div>
+                  <div class="rh-stat-label">Cartões em trânsito</div>
+                </div>
+              </div>
+              <div class="rh-table-mock">
+                <div class="rh-table-header">
+                  <span>Colaborador</span>
+                  <span>Produto</span>
+                  <span>Saldo</span>
+                  <span>Status</span>
+                </div>
+                <div class="rh-table-row">
+                  <span class="name">Ana Paula Silva</span>
+                  <span>Benefício Total</span>
+                  <span>R$ 650,00</span>
+                  <span><span class="status-dot" style="background:#00875A;"></span>Ativo</span>
+                </div>
+                <div class="rh-table-row">
+                  <span class="name">Carlos Mendes</span>
+                  <span>Benefício Flex</span>
+                  <span>R$ 520,00</span>
+                  <span><span class="status-dot" style="background:#00875A;"></span>Ativo</span>
+                </div>
+                <div class="rh-table-row">
+                  <span class="name">Fernanda Rocha</span>
+                  <span>Benefício Total</span>
+                  <span>R$ 0,00</span>
+                  <span><span class="status-dot" style="background:#F5A623;"></span>Pendente</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-caption">
+            <div>
+              <div class="screen-caption-title">Portal RH — Minha Empresa</div>
+              <div class="screen-caption-sub">Gestão de colaboradores e saldos integrada ao DS</div>
+            </div>
+            <span class="badge badge-mid">Redesenhado</span>
+          </div>
+        </div>
+
+        <!-- TELA 4 — App Meu App -->
+        <div class="screen-item animate delay-4">
+          <div class="screen-app">
+            <div class="phone-frame">
+              <div class="phone-status">
+                <span>9:41</span>
+                <span>Meu App</span>
+              </div>
+              <div class="phone-balance">
+                <div class="phone-balance-label">Saldo disponível</div>
+                <div class="phone-balance-value">R$ 847,50</div>
+              </div>
+              <div class="phone-actions">
+                <div class="phone-action">
+                  <span class="phone-action-icon">📲</span>
+                  <div class="phone-action-label">QR Code</div>
+                </div>
+                <div class="phone-action">
+                  <span class="phone-action-icon">🔄</span>
+                  <div class="phone-action-label">Transferir</div>
+                </div>
+                <div class="phone-action">
+                  <span class="phone-action-icon">💊</span>
+                  <div class="phone-action-label">Farmácia</div>
+                </div>
+                <div class="phone-action">
+                  <span class="phone-action-icon">🎁</span>
+                  <div class="phone-action-label">Ofertas</div>
+                </div>
+              </div>
+              <div class="phone-transactions">
+                <div class="phone-tx-title">Últimas transações</div>
+                <div class="phone-tx">
+                  <div>
+                    <div class="phone-tx-name">Restaurante Dom Pepe</div>
+                    <div class="phone-tx-date">Hoje, 12:34</div>
+                  </div>
+                  <div class="phone-tx-val">- R$ 42,90</div>
+                </div>
+                <div class="phone-tx">
+                  <div>
+                    <div class="phone-tx-name">Supermercado Extra</div>
+                    <div class="phone-tx-date">Ontem, 19:12</div>
+                  </div>
+                  <div class="phone-tx-val">- R$ 187,30</div>
+                </div>
+                <div class="phone-tx">
+                  <div>
+                    <div class="phone-tx-name">Drogaria SP</div>
+                    <div class="phone-tx-date">Seg, 10:05</div>
+                  </div>
+                  <div class="phone-tx-val">- R$ 38,60</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-caption">
+            <div>
+              <div class="screen-caption-title">App Meu App</div>
+              <div class="screen-caption-sub">Redesign alinhado ao novo Design System</div>
+            </div>
+            <span class="badge badge-high">Mobile</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- RESULTADOS -->
+  <div class="section-wrap" id="resultados">
+    <div class="section-label animate">Resultados</div>
+    <h2 class="section-title animate delay-1">Impacto medido após o lançamento</h2>
+    <p class="section-lead animate delay-2">Dados coletados 90 dias após o go-live, comparados ao mesmo período do ano anterior.</p>
+
+    <div class="metrics-grid">
+      <div class="metric-card animate delay-1">
+        <div class="metric-label">Adoção — Benefício Flex</div>
+        <div class="metric-trend">↑ vs. período anterior</div>
+        <div class="metric-value">+61%</div>
+        <div class="metric-desc">Produto que mais sofria com baixa visibilidade — disparou após ganhar posição de destaque na hierarquia.</div>
+      </div>
+      <div class="metric-card animate delay-2">
+        <div class="metric-label">CTR nos CTAs de produto</div>
+        <div class="metric-trend">↑ vs. período anterior</div>
+        <div class="metric-value">+34%</div>
+        <div class="metric-desc">Aumento no clique nos CTAs principais após reorganização da hierarquia e separação por perfil.</div>
+      </div>
+      <div class="metric-card animate delay-3">
+        <div class="metric-label">Início do fluxo "Quero Cliente"</div>
+        <div class="metric-trend">↑ vs. período anterior</div>
+        <div class="metric-value">+28%</div>
+        <div class="metric-desc">Mais usuários identificando seu perfil antes de explorar os produtos, graças ao posicionamento acima do fold.</div>
+      </div>
+      <div class="metric-card animate delay-1">
+        <div class="metric-label">Bounce rate — homepage</div>
+        <div class="metric-trend">↓ vs. período anterior</div>
+        <div class="metric-value">-23%</div>
+        <div class="metric-desc">Redução significativa na taxa de rejeição com jornadas mais claras e sem ruído de conteúdo irrelevante.</div>
+      </div>
+      <div class="metric-card animate delay-2">
+        <div class="metric-label">Tempo até 1º clique relevante</div>
+        <div class="metric-trend">↓ vs. período anterior</div>
+        <div class="metric-value">-42%</div>
+        <div class="metric-desc">Usuários encontram o produto certo em menos tempo — de 48s de média para 28s com a nova arquitetura.</div>
+      </div>
+      <div class="metric-card featured animate delay-3">
+        <div class="metric-label">Insight central do projeto</div>
+        <div class="metric-value">Dados como argumento de design</div>
+        <div class="metric-desc">A reorganização foi fundamentada em análise quantitativa — o que desbloqueou alinhamentos internos que seriam impossíveis sem evidências numéricas.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- APRENDIZADOS -->
+  <div class="section-wrap bg-gray" style="max-width:none;">
+    <div style="max-width:1200px; margin:0 auto;">
+      <div class="section-label animate">Aprendizados</div>
+      <h2 class="section-title animate delay-1">O que esse projeto ensinou</h2>
+      <div class="learnings-grid">
+        <div class="learning-card l1 animate delay-1">
+          <div class="learning-type">O que funcionou bem</div>
+          <h3>Começar pelo sitemap As Is</h3>
+          <p>Evitou que o redesign fosse feito no achismo. O mapeamento revelou padrões invisíveis — como os 38% de sobreposição de conteúdo — e criou base factual para todas as decisões.</p>
+        </div>
+        <div class="learning-card l2 animate delay-2">
+          <div class="learning-type">O que foi desafiador</div>
+          <h3>Alinhamento com stakeholders internos</h3>
+          <p>Produtos com menor demanda tinham defensores fortes. A análise quantitativa foi o argumento mais eficaz para desfazer bloqueios baseados em percepção subjetiva.</p>
+        </div>
+        <div class="learning-card l3 animate delay-3">
+          <div class="learning-type">O que faria diferente</div>
+          <h3>Testes de usabilidade antes da definição</h3>
+          <p>Incluiria testes moderados antes de fixar a arquitetura final para validar o fluxo de identificação de perfil com usuários reais — algo que viria a confirmar as hipóteses somente pós-lançamento.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- FERRAMENTAS -->
+  <div class="section-wrap" style="padding-bottom:80px;">
+    <div class="section-label animate">Ferramentas</div>
+    <h2 class="section-title animate delay-1">Stack do projeto</h2>
+    <div class="tools-row">
+      <span class="tool-chip animate delay-1">Figma</span>
+      <span class="tool-chip animate delay-2">FigJam</span>
+      <span class="tool-chip animate delay-3">Google Analytics</span>
+      <span class="tool-chip animate delay-4">Hotjar</span>
+      <span class="tool-chip animate delay-5">Miro</span>
+      <span class="tool-chip animate delay-6">Notion</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">[Seu nome] <span>·</span> Product Designer</div>
+    <div class="footer-right">
+      <a href="#">LinkedIn</a>
+      <a href="#">Portfolio</a>
+      <a href="#">Email</a>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Hamburger menu
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('open');
+      hamburger.classList.toggle('open', open);
+    });
+    document.querySelectorAll('.nav-mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        hamburger.classList.remove('open');
+      });
+    });
+
+    // Intersection Observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+    document.querySelectorAll('.animate').forEach(el => observer.observe(el));
+
+    // Bar chart animation
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const bars = entry.target.querySelectorAll('.bar');
+          bars.forEach((bar, i) => {
+            const h = bar.style.height;
+            bar.style.height = '0';
+            setTimeout(() => {
+              bar.style.transition = `height 0.8s cubic-bezier(0.16,1,0.3,1) ${i * 0.07}s`;
+              bar.style.height = h;
+            }, 100);
+          });
+          barObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    const chartSection = document.querySelector('.chart-section');
+    if (chartSection) barObserver.observe(chartSection);
+
+    // Metric counter animation
+    const metricObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const values = entry.target.querySelectorAll('.metric-value');
+          values.forEach(el => {
+            el.style.animation = 'countUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards';
+          });
+          metricObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    const metricsGrid = document.querySelector('.metrics-grid');
+    if (metricsGrid) metricObserver.observe(metricsGrid);
+
+    // Profile selector interactivity
+    document.querySelectorAll('.alelo-profile-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.alelo-profile-btns').querySelectorAll('.alelo-profile-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.onb-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        opt.closest('.onb-options').querySelectorAll('.onb-option').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Início de um projeto AI-First · Thais Eiras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f4f0;
+      --gray-100: #ebebeb;
+      --gray-400: #9a9a9a;
+      --gray-600: #555;
+      --sans: 'Inter', system-ui, sans-serif;
+      --nav-h: 64px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* NAV */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .nav-logo {
+      font-family: var(--sans);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .nav-back {
+      font-size: 0.85rem;
+      color: var(--gray-400);
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+
+    .nav-back:hover { color: var(--black); }
+
+    /* ARTICLE */
+    .article-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(var(--nav-h) + 72px) 40px 120px;
+    }
+
+    .article-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .article-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      font-weight: 400;
+    }
+
+    .article-date {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+    }
+
+    .article-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 48px;
+    }
+
+    .article-lead {
+      font-size: 1.15rem;
+      font-weight: 300;
+      color: var(--gray-600);
+      line-height: 1.75;
+      margin-bottom: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .article-lead strong {
+      font-weight: 700;
+      color: var(--black);
+    }
+
+    .article-body {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .article-point {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .point-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gray-400);
+      letter-spacing: 0.06em;
+      padding-top: 4px;
+    }
+
+    .point-content h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+    }
+
+    .point-content p {
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--gray-600);
+      line-height: 1.75;
+    }
+
+    .article-closing {
+      margin-top: 16px;
+      padding-top: 48px;
+      border-top: 1px solid var(--gray-100);
+    }
+
+    .article-closing p {
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--gray-600);
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .article-closing p strong {
+      font-weight: 700;
+      color: var(--black);
+    }
+
+    .article-closing .cta {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--black);
+      border-bottom: 1px solid var(--black);
+      padding-bottom: 2px;
+      display: inline-block;
+      margin-top: 8px;
+    }
+
+    /* FOOTER */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 40px;
+      font-size: 0.75rem;
+      color: var(--gray-400);
+      letter-spacing: 0.04em;
+      border-top: 1px solid var(--gray-100);
+    }
+
+    @media (max-width: 640px) {
+      .nav { padding: 0 20px; }
+      .article-wrap { padding: calc(var(--nav-h) + 48px) 20px 80px; }
+      .footer { padding: 20px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <a href="../ThaisEiras.html" class="nav-logo">Thais Eiras</a>
+    <a href="../ThaisEiras.html#analysis" class="nav-back">← Análises</a>
+  </nav>
+
+  <div class="article-wrap">
+
+    <div class="article-meta">
+      <span class="article-tag">AI-First · Product Design</span>
+      <span class="article-date">2025~2026</span>
+    </div>
+
+    <h1 class="article-title">Início de um projeto AI-First</h1>
+
+    <p class="article-lead">
+      Quando entrei nesse projeto, imaginei que o desafio seria técnico. <strong>Errei feio.</strong><br><br>
+      O maior desafio foi e continua sendo humano.
+    </p>
+
+    <div class="article-body">
+
+      <div class="article-point">
+        <span class="point-num">01</span>
+        <div class="point-content">
+          <h2>O usuário quer resolver um problema.</h2>
+          <p>A tecnologia é detalhe. O que importa é se ele confia na resposta, se entende o que aconteceu e se sente no controle. Design para confiança antes de design para funcionalidade.</p>
+        </div>
+      </div>
+
+      <div class="article-point">
+        <span class="point-num">02</span>
+        <div class="point-content">
+          <h2>Fluxos lineares não funcionam com IA.</h2>
+          <p>Estamos acostumados a mapear jornadas previsíveis: passo 1, passo 2, passo 3. Com IA, o output é probabilístico. Tive que aprender a projetar para incerteza, criar estados de erro que não frustram e interfaces que sabem dizer "não tenho certeza".</p>
+        </div>
+      </div>
+
+      <div class="article-point">
+        <span class="point-num">03</span>
+        <div class="point-content">
+          <h2>O prompt é UI.</h2>
+          <p>A forma como o sistema pede informação ao usuário e como o usuário instrui o sistema é tão crítica quanto qualquer botão ou tela. Trabalhei mais em arquitetura de linguagem do que esperava.</p>
+        </div>
+      </div>
+
+      <div class="article-point">
+        <span class="point-num">04</span>
+        <div class="point-content">
+          <h2>Velocidade de prototipagem virou vantagem de organização e planejamento.</h2>
+          <p>Com LLMs, dá pra testar interações conversacionais em horas. Quem aprende a iterar rápido aqui vai estar anos à frente.</p>
+        </div>
+      </div>
+
+      <div class="article-point">
+        <span class="point-num">05</span>
+        <div class="point-content">
+          <h2>Stakeholders precisam ver para acreditar.</h2>
+          <p>"IA" ainda carrega projeções, tanto otimismo quanto medo injustificado. A parte mais valiosa do meu trabalho foi transformar conceitos abstratos em protótipos concretos que ancoram a conversa na realidade.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="article-closing">
+      <p>Ainda estou aprendendo. Mas uma coisa ficou clara: <strong>Product Design em projetos AI-First exige uma expansão de repertório, não uma substituição.</strong></p>
+      <p>Você está trabalhando com IA no seu projeto? Vamos trocar experiências.</p>
+      <a href="mailto:thais@email.com" class="cta">Conversar →</a>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <span>© 2025 Thais Eiras</span>
+    <span>Product · Service · CX</span>
+  </footer>
+
+</body>
+</html>
