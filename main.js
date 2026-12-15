@@ -1,3 +1,6 @@
+// Tradução de textos dinâmicos (i18n.js)
+const tr = (s) => (window.i18n ? window.i18n.t(s) : s);
+
 // Menu mobile
 const btn = document.querySelector('.menubtn');
 const menu = document.getElementById('mobileMenu');
@@ -5,7 +8,7 @@ if (btn && menu) {
   const setOpen = (open) => {
     menu.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? 'Fechar' : 'Menu';
+    btn.textContent = tr(open ? 'Fechar' : 'Menu');
     document.body.style.overflow = open ? 'hidden' : '';
   };
   btn.addEventListener('click', () => setOpen(menu.hidden));
