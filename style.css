@@ -313,9 +313,15 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 .case:hover .case-cta { transform: translateX(-4px); }
 @media (max-width: 760px) {
-  .case { flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 620px; }
-  .case-bg .shot { right: auto; left: -8%; top: 5%; width: 118% !important; }
+  .case { flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 720px; }
+  .case-bg .shot { right: auto; left: 4%; top: 4%; width: 92% !important; transform: none !important; }
   .case-bg .shot[alt*="celular"] { left: 10%; width: 80% !important; top: 2%; }
+}
+/* tablet: cases empilhados, mockup acima do texto */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .case { flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 820px; }
+  .case-bg .shot { right: auto; left: 8%; top: 5%; width: 84% !important; transform: none !important; }
+  .case-bg .shot[alt*="celular"] { left: 28%; width: 44% !important; top: 3%; }
 }
 @media (prefers-reduced-motion: reduce) { .case-bg .shot { transition: none; } }
 
