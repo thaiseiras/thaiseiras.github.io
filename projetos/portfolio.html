@@ -1042,6 +1042,13 @@
     .hero-meta { gap: 8px; }
     footer { padding: 40px 20px; }
   }
+
+  /* ajustes mobile */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-grid > * { min-width: 0; max-width: 100%; }
+    section > * { min-width: 0; max-width: 100%; }
+  }
 </style>
 </head>
 <body>

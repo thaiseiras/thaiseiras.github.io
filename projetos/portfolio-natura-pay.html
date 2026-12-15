@@ -1097,6 +1097,18 @@
   .ai-cluster.c3 { background: rgba(26,158,106,0.07); border-color: rgba(26,158,106,0.2); color: var(--green); }
   .ai-cluster.c4 { background: rgba(184,150,12,0.07); border-color: rgba(184,150,12,0.2); color: var(--yellow); }
   .ai-cluster.c5 { background: rgba(100,100,200,0.07); border-color: rgba(100,100,200,0.2); color: #6464C8; }
+
+  /* ajustes mobile */
+  @media (max-width: 768px) {
+    section > * { min-width: 0; max-width: 100%; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .hero-grid > * { min-width: 0; }
+    .journey-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .section-inner div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; gap: 32px !important; }
+    .process-timeline { padding-left: 32px; }
+    .process-timeline > *, .process-item { min-width: 0; }
+    .phone-mockup-wrap { max-width: 100%; }
+  }
 </style>
 </head>
 <body>
